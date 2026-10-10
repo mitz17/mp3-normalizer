@@ -67,7 +67,7 @@ mp3-normalizer/
 ```
 
 ## 入出力仕様
-- INPUT_DIR 配下のサブフォルダも含めて `.mp3 / .m4a / .aac / .flac / .wav / .ogg` を再帰的に探索
+- INPUT_DIR 配下のサブフォルダも含めて `.mp3 / .m4a / .aac / .flac / .wav / .ogg / .opus` を再帰的に探索
 - OUTPUT_DIR 直下に INPUT_DIR と同じフォルダ構造で出力
 - 既に同名ファイルが存在する場合は `_1`, `_2`, ... のサフィックスを付与
 - メタデータは `-map_metadata 0` で全コピー（all 固定）
@@ -129,7 +129,7 @@ mp3-normalizer/
 
 
 ## 修正内容（2026-03-07）
-- mp3以外の拡張子にも対応（`.mp3 / .m4a / .aac / .flac / .wav / .ogg`）
+- mp3以外の拡張子にも対応（`.mp3 / .m4a / .aac / .flac / .wav / .ogg / .opus`）
 - 出力形式を可変化（`mp3 / aac / flac / wav / ogg`）
 - loudnorm を 1pass から 2pass へ変更（1pass測定 + 2pass本処理）
 - `linear=true` を既定化し、LRA を可変化（既定 `16`）
