@@ -79,6 +79,24 @@ mp3-normalizer/
 - True Peak は既定 `-1.5 dBFS`。CLI/GUI から変更可能
 - 出力 codec/品質は出力形式に応じて自動選択（CLI で `--audio-codec` / `--audio-quality` / `--audio-bitrate` で上書き可）
 
+## ラウドネスの分析とCSV出力
+
+音声を変更せず、`sample` 内の音声を再帰的に測定します。
+
+```powershell
+python analyze_lufs.py --input sample --output analysis --silence-threshold-lufs -70
+```
+
+- `analysis/lufs_summary.csv`: 1曲1行。Integrated LUFS、LRA、True Peak、Short-termの最頻値・P50・P60・P10・P90・平均・標準偏差、最頻値とIntegratedの差、採用・除外件数。
+- `analysis/lufs_timeseries.csv`: 統計に採用したShort-term値のみ。除外した区間は時刻の欠落として表れます。CSVはどちらもUTF-8 BOM付きです。
+- `analysis/lufs_analysis_metadata.json`: 閾値、曲別の除外理由・ヒストグラム・同率最頻階級、入力SHA-256、ffmpegバージョン、測定コマンド、計算方法。
+
+Integrated LUFS・LRA・True Peakは既存の正規化処理と同じ`loudnorm`の入力測定値です。Short-termは48 kHzへリサンプリング後、`ebur128`の3秒窓を0.1秒ごとに取得します。時刻はデコード音声の先頭を0秒とした窓の終了時刻で、最初の有効な窓は3.0秒です。長さはデコード音声のサンプル数から求めます。ReplayGainタグは適用しません。
+
+除外は「開始直後の不完全な3秒窓」「末尾の0.1秒未満の端数フレーム」「非有限値・欠測」「無音相当」の順に判定し、各フレームを一つの理由に分類します。無音相当はShort-term値が閾値以下の窓で、既定は−70 LUFSです。閾値はShort-term統計にのみ適用し、Integrated LUFS等の標準ゲーティングを変更しません。
+
+最頻値は、整数kについて`[0.5*k, 0.5*(k+1))`（下限を含む、上限を含まない）の階級を使い、最多階級の中心値を出力します。同率なら最も低い音量の階級を選びます。パーセンタイルは昇順の位置`(N-1)*p`で線形補間（Excelの`PERCENTILE.INC`相当）、平均はLUFS値の算術平均、標準偏差は母標準偏差（`STDEV.P`相当）です。有効値がない場合や全曲測定が非有限値の場合、該当CSVセルは空欄にします。
+
 ## サブフォルダ処理仕様
 - `Path.rglob('*')` で対象を列挙し、各ファイルの相対パスを維持して OUTPUT_DIR に複製
 - 空フォルダは作成されません
